@@ -260,6 +260,7 @@ function checkDragDropTask() {
     }
   } else {
     playTryAgainSound();
+    registerMistake();
     showFeedback('wrong', 'Noch nicht ganz richtig - schau genau hin und versuch es noch einmal!');
   }
 }

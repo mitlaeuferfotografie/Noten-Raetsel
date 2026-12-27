@@ -168,6 +168,22 @@ Ursprüngliche Konzeptnotiz lag in
   erneut auftritt: Level/Schwierigkeit und möglichst einen Screenshot
   festhalten, bevor an dieser Logik etwas geändert wird.
 
+## Noten-Reise (2026-12-27, Wunsch: "etwas langweilig und kurz")
+
+- Neuer Modus in `game-reise.js`: alle sechs Formate als Stationen (Domino
+  als Finale), Sterne, Urkunde; Ziel ca. 10 Minuten. Regeln: siehe README.md.
+- `hub.js`: neuer Screen `journey`, Zustand `game.journey` (im
+  `localStorage` mitgespeichert), `game.inJourney`, `game.mistakes`
+  (`registerMistake()` in jedem Format), `startFormatRound()`.
+- Verzögerte Aktionen in den Formaten über `later()` statt `setTimeout()`,
+  damit nach "Zurück" nichts Altes in den nächsten Bildschirm feuert.
+  `finishFormatRound()` wertet eine Runde nur einmal (Schutz gegen
+  Mehrfachklicks auf "Prüfen"). Neue Formate müssen beides nutzen.
+- Quiz/Lückentext haben zusätzliche Fragevorlagen (Name zur Dauer, Name zum
+  Notenbild), dadurch auch auf "Leicht" volle Runden (8 Fragen / 6 Sätze).
+- Noch nicht im Unterricht erprobt: tatsächliche Dauer einer Reise und ob die
+  Stern-Grenzen für Kinder passen.
+
 ## Offene / mögliche nächste Schritte (nicht beauftragt, nur vorgemerkt)
 
 - Kurzlink + QR-Code in den Einstellungen (analog zum Rhythmus-Generator)

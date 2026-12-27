@@ -8,7 +8,7 @@
      Systemschrift + font-mono statt Baloo 2 (siehe style.css). -->
 <!-- ?v=N auf style.css/*.js bei jedem inhaltlichen Deploy erhöhen (siehe
      Rhythmus-Generator/Rhythmus-Trainer): GitHub Pages cacht 10 Minuten. -->
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -27,7 +27,8 @@
 <main>
   <!-- ---------- Hub: sechs Format-Kacheln ---------- -->
   <section id="hubScreen">
-    <p class="hub-hint">Spielform wählen:</p>
+    <button id="journeyCard" class="journey-card" type="button"></button>
+    <p class="hub-hint">Oder einzeln üben:</p>
     <div id="formatGrid" class="format-grid"><!-- populated by hub.js --></div>
   </section>
 
@@ -36,6 +37,9 @@
     <h2 id="difficultyTitle" class="format-title"></h2>
     <div id="difficultyGrid" class="difficulty-grid"><!-- populated by hub.js --></div>
   </section>
+
+  <!-- ---------- Noten-Reise: Stationenweg und Urkunde ---------- -->
+  <section id="journeyScreen" hidden></section>
 
   <!-- ---------- Format-Bildschirm (gemeinsamer Rahmen für alle sechs) ---------- -->
   <section id="formatScreen" hidden>
@@ -72,14 +76,15 @@
 
 <div id="dragGhost" class="drag-ghost" hidden></div>
 
-<script src="content.js?v=5"></script>
-<script src="audio.js?v=5"></script>
-<script src="game-memory.js?v=5"></script>
-<script src="game-verbinden.js?v=5"></script>
-<script src="game-luecken.js?v=5"></script>
-<script src="game-domino.js?v=5"></script>
-<script src="game-quiz.js?v=5"></script>
-<script src="game-dragdrop.js?v=5"></script>
-<script src="hub.js?v=5"></script>
+<script src="content.js?v=6"></script>
+<script src="audio.js?v=6"></script>
+<script src="game-memory.js?v=6"></script>
+<script src="game-verbinden.js?v=6"></script>
+<script src="game-luecken.js?v=6"></script>
+<script src="game-domino.js?v=6"></script>
+<script src="game-quiz.js?v=6"></script>
+<script src="game-dragdrop.js?v=6"></script>
+<script src="game-reise.js?v=6"></script>
+<script src="hub.js?v=6"></script>
 </body>
 </html>

@@ -22,6 +22,20 @@ function buildQuizPool(difficulty) {
     });
   });
 
+  const noteNames = notes.map((n) => n.name);
+  notes.forEach((f) => {
+    pool.push({
+      text: `Welche Note dauert ${formatSchlaege(f.units)}?`,
+      correct: f.name,
+      choices: buildChoices(f.name, noteNames, 4),
+    });
+    pool.push({
+      text: `Wie heißt diese Note? <span class="inline-note">${f.icon}</span>`,
+      correct: f.name,
+      choices: buildChoices(f.name, noteNames, 4),
+    });
+  });
+
   if (difficultyHasTopic(difficulty, 'rests')) {
     REST_FACTS.forEach((r) => {
       const matchingNote = notes.find((n) => n.units === r.units);
@@ -138,10 +152,12 @@ function renderQuiz() {
 
 function onQuizChoice(choice) {
   const item = quizState.items[quizState.index];
+  if (!item) return; // Runde schon beendet
   quizState.attemptCount += 1;
 
   if (choice !== item.correct) {
     playTryAgainSound();
+    registerMistake();
     showFeedback('wrong', 'Das war noch nicht richtig - versuch es noch einmal!');
     return;
   }

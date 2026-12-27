@@ -92,7 +92,8 @@ function onMemoryCardClick(cardId) {
       }
     } else {
       memoryState.busy = true;
-      setTimeout(() => {
+      registerMistake();
+      later(() => {
         memoryState.flipped = [];
         memoryState.busy = false;
         renderMemory();

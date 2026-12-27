@@ -14,16 +14,17 @@ const STORAGE_KEY = 'notenRaetselFortschritt';
 function loadProgress() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { points: 0, completedCombos: [], lastDifficultyByFormat: {}, soundVolume: 0.6 };
+    if (!raw) return { points: 0, completedCombos: [], lastDifficultyByFormat: {}, soundVolume: 0.6, journey: null };
     const parsed = JSON.parse(raw);
     return {
       points: Math.max(0, Number(parsed.points) || 0),
       completedCombos: Array.isArray(parsed.completedCombos) ? parsed.completedCombos : [],
       lastDifficultyByFormat: typeof parsed.lastDifficultyByFormat === 'object' && parsed.lastDifficultyByFormat ? parsed.lastDifficultyByFormat : {},
       soundVolume: typeof parsed.soundVolume === 'number' ? parsed.soundVolume : 0.6,
+      journey: parsed.journey || null,
     };
   } catch (err) {
-    return { points: 0, completedCombos: [], lastDifficultyByFormat: {}, soundVolume: 0.6 };
+    return { points: 0, completedCombos: [], lastDifficultyByFormat: {}, soundVolume: 0.6, journey: null };
   }
 }
 
@@ -34,6 +35,7 @@ function saveProgress() {
       completedCombos: Array.from(game.completedCombos),
       lastDifficultyByFormat: game.lastDifficultyByFormat,
       soundVolume: game.soundVolume,
+      journey: game.journey,
     }));
   } catch (err) {
     /* z.B. Privater Modus ohne Speicherzugriff - Fortschritt bleibt dann nur für diese Sitzung erhalten */
@@ -41,7 +43,9 @@ function saveProgress() {
 }
 
 const game = {
-  screen: 'hub', // 'hub' | 'difficulty' | 'format'
+  screen: 'hub', // 'hub' | 'difficulty' | 'journey' | 'format'
+  journey: null, // laufende Noten-Reise, siehe game-reise.js
+  mistakes: 0, // Fehler in der laufenden Runde (für die Sterne der Noten-Reise)
   currentFormatId: null,
   currentDifficultyId: null,
   points: 0,
@@ -91,6 +95,7 @@ function renderApp() {
   hubScreenEl.hidden = game.screen !== 'hub';
   difficultyScreenEl.hidden = game.screen !== 'difficulty';
   formatScreenEl.hidden = game.screen !== 'format';
+  document.getElementById('journeyScreen').hidden = game.screen !== 'journey';
   backToHubBtn.hidden = game.screen === 'hub';
   pointsLabel.textContent = `⭐ ${game.points} Punkte`;
 
@@ -100,9 +105,13 @@ function renderApp() {
   } else if (game.screen === 'difficulty') {
     actionBtn.hidden = true;
     renderDifficultyScreen();
+  } else if (game.screen === 'journey') {
+    actionBtn.hidden = true;
+    renderJourneyScreen();
   } else {
     const fmt = formatById(game.currentFormatId);
-    formatTitleEl.textContent = `${fmt.icon} ${fmt.title}`;
+    const station = game.inJourney ? `Station ${game.journey.stars.length + 1}/${game.journey.stations.length} · ` : '';
+    formatTitleEl.textContent = `${station}${fmt.icon} ${fmt.title}`;
     formatHintEl.textContent = fmt.hint;
     actionBtn.hidden = !fmt.actionBtn;
     feedbackEl.hidden = true;
@@ -110,6 +119,7 @@ function renderApp() {
 }
 
 function renderHub() {
+  renderJourneyCard();
   const formatGridEl = document.getElementById('formatGrid');
   formatGridEl.innerHTML = '';
   FORMATS.forEach((fmt, i) => {
@@ -131,7 +141,7 @@ function renderHub() {
 }
 
 function renderDifficultyScreen() {
-  const fmt = formatById(game.currentFormatId);
+  const fmt = game.currentFormatId === REISE_ID ? REISE_META : formatById(game.currentFormatId);
   difficultyTitleEl.textContent = `${fmt.icon} ${fmt.title} - Schwierigkeit wählen`;
 
   const gridEl = document.getElementById('difficultyGrid');
@@ -160,14 +170,43 @@ function chooseFormat(formatId) {
 function chooseDifficulty(difficultyId) {
   game.currentDifficultyId = difficultyId;
   game.lastDifficultyByFormat[game.currentFormatId] = difficultyId;
+  ensureAudioContext();
+  if (game.currentFormatId === REISE_ID) {
+    startNewJourney(difficultyId);
+    return;
+  }
   game.screen = 'format';
   saveProgress();
   renderApp();
-  ensureAudioContext();
+  startFormatRound();
+}
+
+// Alle verzögerten Aktionen einer Runde laufen hierüber, damit beim
+// Verlassen nichts Altes in den nächsten Bildschirm hineinfeuert.
+let roundTimers = [];
+function later(fn, ms) {
+  roundTimers.push(setTimeout(fn, ms));
+}
+function clearRoundTimers() {
+  roundTimers.forEach(clearTimeout);
+  roundTimers = [];
+}
+
+function startFormatRound() {
+  clearRoundTimers();
+  game.mistakes = 0;
+  game.roundOver = false;
+  actionBtn.disabled = false;
   formatById(game.currentFormatId).start();
 }
 
+function registerMistake() {
+  game.mistakes += 1;
+}
+
 function backToHub() {
+  clearRoundTimers();
+  game.inJourney = false;
   game.screen = 'hub';
   game.currentFormatId = null;
   game.currentDifficultyId = null;
@@ -201,6 +240,7 @@ function showPointsPopup(points) {
 
 function awardPoints(points) {
   game.points += points;
+  if (game.inJourney) game.journey.points += points;
   pointsLabel.textContent = `⭐ ${game.points} Punkte`;
   showPointsPopup(points);
   saveProgress();
@@ -212,12 +252,29 @@ function awardPoints(points) {
 // kehrt nach kurzer Anzeige automatisch zurück, damit niemand manuell
 // navigieren muss.
 function finishFormatRound(bonusPoints) {
+  // Sperre gegen Mehrfachklicks: die Runde darf nur einmal gewertet werden.
+  if (game.roundOver) return;
+  game.roundOver = true;
+  actionBtn.disabled = true;
   game.completedCombos.add(`${game.currentFormatId}-${game.currentDifficultyId}`);
   saveProgress();
   playRoundCompleteSound();
   if (bonusPoints > 0) awardPoints(bonusPoints);
-  showFeedback('correct', 'Format geschafft! 🎉');
-  setTimeout(backToHub, 2200);
+  if (!game.inJourney) {
+    showFeedback('correct', 'Format geschafft! 🎉');
+    later(backToHub, 2200);
+    return;
+  }
+  const stars = starsForRound(game.currentFormatId, game.mistakes);
+  game.journey.stars.push(stars);
+  if (journeyDone(game.journey)) game.completedCombos.add(`${REISE_ID}-${game.journey.difficultyId}`);
+  saveProgress();
+  showFeedback('correct', `Station geschafft! ${starsText(stars)}`);
+  later(() => {
+    game.inJourney = false;
+    game.screen = 'journey';
+    renderApp();
+  }, 2200);
 }
 
 /* ============================================================
@@ -258,6 +315,7 @@ resetProgressBtn.addEventListener('click', () => {
   game.points = 0;
   game.completedCombos = new Set();
   game.lastDifficultyByFormat = {};
+  game.journey = null;
   saveProgress();
   settingsPanel.hidden = true;
   settingsToggle.setAttribute('aria-expanded', 'false');
@@ -273,6 +331,7 @@ game.points = restored.points;
 game.completedCombos = new Set(restored.completedCombos);
 game.lastDifficultyByFormat = restored.lastDifficultyByFormat;
 game.soundVolume = restored.soundVolume;
+game.journey = isValidJourney(restored.journey) ? restored.journey : null;
 soundVolumeSlider.value = String(Math.round(game.soundVolume * 100));
 soundVolumeValue.textContent = soundVolumeSlider.value;
 renderApp();

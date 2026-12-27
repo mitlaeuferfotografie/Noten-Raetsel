@@ -14,7 +14,26 @@ ihre Dauer-Verhältnisse, ihren Aufbau (Notenkopf/-hals/Fähnchen) und (bei
 
 ## Spielprinzip
 
-Kein einzelner Spiel-Loop, sondern ein **Stationen-Hub**:
+Ein **Stationen-Hub** mit zwei Wegen: die **Noten-Reise** (große Karte oben)
+oder das Üben einzelner Formate (Kacheln darunter).
+
+### 🗺️ Noten-Reise (ca. 10 Minuten)
+
+- Schwierigkeit wählen, dann alle sechs Formate als Stationen hintereinander.
+  Die Reihenfolge wird jede Reise neu gemischt, **Domino ist immer das Finale**.
+- Jede Station bringt 1 bis 3 Sterne: 3 bei höchstens einem Fehler, 2 bei
+  höchstens vier, sonst 1. Beim Memory gehören Fehlgriffe zum Suchen dazu,
+  dort gilt: 3 Sterne bis "Fehler = Zahl der Paare", 2 bis doppelt so viele.
+  Es gibt immer mindestens einen Stern, niemand fällt durch.
+- Am Ende eine **Urkunde** mit Sternen, Punkten, Datum und Titel
+  (Noten-Meister ab 16 Sternen, Noten-Profi ab 11, sonst Noten-Entdecker).
+  Das Vornamen-Feld wird bewusst **nicht gespeichert** (Datenschutz, geteilte
+  Tablets).
+- Eine angefangene Reise bleibt gespeichert ("Weiterreisen"); eine
+  abgebrochene Station beginnt von vorn. "Neue Reise" verwirft die alte,
+  "Fortschritt zurücksetzen" ebenfalls.
+
+### Einzeln üben
 
 - Im Hub wählt man zuerst eine der sechs **Spielform**-Kacheln.
 - Direkt danach fragt eine kurze Zwischenseite die **Schwierigkeit**

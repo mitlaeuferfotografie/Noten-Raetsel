@@ -203,6 +203,7 @@ function checkDomino() {
     finishFormatRound(DOMINO_COMPLETE_BONUS);
   } else {
     playTryAgainSound();
+    registerMistake();
     showFeedback('wrong', 'Manche Übergänge passen noch nicht zusammen - rot markiert. Steine antippen, um sie zu entfernen.');
     renderDomino();
   }

@@ -25,6 +25,7 @@ function startVerbinden() {
     matchedRightIds: new Set(),
     selectedLeft: null,
     selectedRight: null,
+    busy: false,
     maxUnits,
   };
   renderVerbinden();
@@ -74,6 +75,7 @@ function renderVerbinden() {
 }
 
 function onVerbindenPick(side, item) {
+  if (verbindenState.busy) return;
   const alreadyMatched = side === 'left'
     ? verbindenState.matchedLeftIds.has(item.id)
     : verbindenState.matchedRightIds.has(item.id);
@@ -109,8 +111,11 @@ function onVerbindenPick(side, item) {
     }
   } else {
     playTryAgainSound();
+    registerMistake();
+    verbindenState.busy = true;
     showFeedback('wrong', 'Das passt noch nicht zusammen - versuch es noch einmal!');
-    setTimeout(() => {
+    later(() => {
+      verbindenState.busy = false;
       verbindenState.selectedLeft = null;
       verbindenState.selectedRight = null;
       document.getElementById('feedback').hidden = true;

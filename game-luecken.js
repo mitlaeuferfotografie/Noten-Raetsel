@@ -41,6 +41,22 @@ function buildLueckenPool(difficulty) {
     });
   });
 
+  // Umgekehrt gefragt und mit Notenbild - auch "Leicht" hat damit genug
+  // verschiedene Sätze für eine volle Runde.
+  const noteNames = notes.map((n) => n.name);
+  notes.forEach((f) => {
+    pool.push({
+      text: `Die ___ dauert ${formatSchlaege(f.units)}.`,
+      correct: f.name,
+      choices: buildChoices(f.name, noteNames, 4),
+    });
+    pool.push({
+      text: `Dieses Zeichen <span class="inline-note">${f.icon}</span> heißt ___.`,
+      correct: f.name,
+      choices: buildChoices(f.name, noteNames, 4),
+    });
+  });
+
   // Thema "rests": eine Pause dauert genauso lange wie welche Note?
   if (difficultyHasTopic(difficulty, 'rests')) {
     REST_FACTS.forEach((r) => {
@@ -150,10 +166,12 @@ function renderLuecken() {
 
 function onLueckenChoice(choice) {
   const item = lueckenState.items[lueckenState.index];
+  if (!item) return; // Runde schon beendet
   lueckenState.attemptCount += 1;
 
   if (choice !== item.correct) {
     playTryAgainSound();
+    registerMistake();
     showFeedback('wrong', 'Noch nicht ganz richtig - versuch es noch einmal!');
     return;
   }
